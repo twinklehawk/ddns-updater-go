@@ -17,8 +17,8 @@ func TestProcessDdnsEntry_Success(t *testing.T) {
 	mockIPProvider.EXPECT().GetCurrentIP(gomock.Any()).Return("192.168.1.2", nil)
 	ipProviders := []ipprovider.CurrentIPProvider{mockIPProvider}
 	mockDdnsService := mocks.NewMockDdnsService(ctrl)
-	mockDdnsService.EXPECT().GetHostIpv4(gomock.Any(), "test", "test.com").Return("192.168.1.1", nil)
-	mockDdnsService.EXPECT().UpdateHostIpv4(gomock.Any(), "test", "test.com", "192.168.1.2").Return(nil)
+	mockDdnsService.EXPECT().GetHostIPv4(gomock.Any(), "test", "test.com").Return("192.168.1.1", nil)
+	mockDdnsService.EXPECT().UpdateHostIPv4(gomock.Any(), "test", "test.com", "192.168.1.2").Return(nil)
 	ddnsServices := make(map[string]ddnsservice.DdnsService)
 	ddnsServices["test"] = mockDdnsService
 	entry := config.DdnsConfig{Domain: "test.com", Provider: "test", Subdomains: []string{"test"}}
@@ -38,7 +38,7 @@ func TestProcessDdnsEntry_UnchangedIP(t *testing.T) {
 	mockIPProvider.EXPECT().GetCurrentIP(gomock.Any()).Return("192.168.1.1", nil)
 	ipProviders := []ipprovider.CurrentIPProvider{mockIPProvider}
 	mockDdnsService := mocks.NewMockDdnsService(ctrl)
-	mockDdnsService.EXPECT().GetHostIpv4(gomock.Any(), "test", "test.com").Return("192.168.1.1", nil)
+	mockDdnsService.EXPECT().GetHostIPv4(gomock.Any(), "test", "test.com").Return("192.168.1.1", nil)
 	// no update call should be made since IPs are equal
 	ddnsServices := make(map[string]ddnsservice.DdnsService)
 	ddnsServices["test"] = mockDdnsService

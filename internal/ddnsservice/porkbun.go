@@ -37,8 +37,8 @@ func NewPorkbunDdnsService(client *porkbun.Client) DdnsService {
 	return &porkbunDdnsService{client: client}
 }
 
-// See [DdnsService.GetHostIpv4].
-func (service *porkbunDdnsService) GetHostIpv4(
+// See [DdnsService.GetHostIPv4].
+func (service *porkbunDdnsService) GetHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,
@@ -63,7 +63,7 @@ func (service *porkbunDdnsService) GetHostIpv4(
 }
 
 // See [DdnsService.UpdateHostIpv4].
-func (service *porkbunDdnsService) UpdateHostIpv4(
+func (service *porkbunDdnsService) UpdateHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,

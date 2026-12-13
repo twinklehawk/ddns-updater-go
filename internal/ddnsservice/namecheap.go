@@ -17,11 +17,11 @@ func NewNamecheapDdnsService(client *namecheap.NamecheapDdnsClient) DdnsService 
 	return &namecheapDdnsService{client: client}
 }
 
-// See [DdnsService.GetHostIpv4].
+// See [DdnsService.GetHostIPv4].
 //
 // Namecheap does not support retrieving the currently configured IP address, so this function
 // looks up the IP address associated to the host using a normal DNS lookup.
-func (service *namecheapDdnsService) GetHostIpv4(
+func (service *namecheapDdnsService) GetHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,
@@ -42,12 +42,12 @@ func (service *namecheapDdnsService) GetHostIpv4(
 	return addr[0].String(), nil
 }
 
-// See [DdnsService.UpdateHostIpv4].
-func (service *namecheapDdnsService) UpdateHostIpv4(
+// See [DdnsService.UpdateHostIPv4].
+func (service *namecheapDdnsService) UpdateHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,
 	ip string,
 ) error {
-	return service.client.UpdateHostIpv4(ctx, subdomain, domain, ip)
+	return service.client.UpdateHostIPv4(ctx, subdomain, domain, ip)
 }

@@ -68,7 +68,7 @@ func processDdnsHost(
 	ip string,
 	service ddnsservice.DdnsService,
 ) error {
-	configuredIp, err := service.GetHostIpv4(
+	configuredIp, err := service.GetHostIPv4(
 		context.Background(),
 		subdomain,
 		domain,
@@ -81,7 +81,7 @@ func processDdnsHost(
 		return nil
 	}
 	slog.Info("updating IP for changed domain " + subdomain)
-	err = service.UpdateHostIpv4(context.Background(), subdomain, domain, ip)
+	err = service.UpdateHostIPv4(context.Background(), subdomain, domain, ip)
 	if err != nil {
 		return fmt.Errorf("failed to update IP for subdomain %s: %w", subdomain, err)
 	}

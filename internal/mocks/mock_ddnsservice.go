@@ -40,31 +40,31 @@ func (m *MockDdnsService) EXPECT() *MockDdnsServiceMockRecorder {
 	return m.recorder
 }
 
-// GetHostIpv4 mocks base method.
-func (m *MockDdnsService) GetHostIpv4(ctx context.Context, subdomain, domain string) (string, error) {
+// GetHostIPv4 mocks base method.
+func (m *MockDdnsService) GetHostIPv4(ctx context.Context, subdomain, domain string) (string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetHostIpv4", ctx, subdomain, domain)
+	ret := m.ctrl.Call(m, "GetHostIPv4", ctx, subdomain, domain)
 	ret0, _ := ret[0].(string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// GetHostIpv4 indicates an expected call of GetHostIpv4.
-func (mr *MockDdnsServiceMockRecorder) GetHostIpv4(ctx, subdomain, domain any) *gomock.Call {
+// GetHostIPv4 indicates an expected call of GetHostIPv4.
+func (mr *MockDdnsServiceMockRecorder) GetHostIPv4(ctx, subdomain, domain any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetHostIpv4", reflect.TypeOf((*MockDdnsService)(nil).GetHostIpv4), ctx, subdomain, domain)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetHostIPv4", reflect.TypeOf((*MockDdnsService)(nil).GetHostIPv4), ctx, subdomain, domain)
 }
 
-// UpdateHostIpv4 mocks base method.
-func (m *MockDdnsService) UpdateHostIpv4(ctx context.Context, subdomain, domain, ip string) error {
+// UpdateHostIPv4 mocks base method.
+func (m *MockDdnsService) UpdateHostIPv4(ctx context.Context, subdomain, domain, ip string) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateHostIpv4", ctx, subdomain, domain, ip)
+	ret := m.ctrl.Call(m, "UpdateHostIPv4", ctx, subdomain, domain, ip)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// UpdateHostIpv4 indicates an expected call of UpdateHostIpv4.
-func (mr *MockDdnsServiceMockRecorder) UpdateHostIpv4(ctx, subdomain, domain, ip any) *gomock.Call {
+// UpdateHostIPv4 indicates an expected call of UpdateHostIPv4.
+func (mr *MockDdnsServiceMockRecorder) UpdateHostIPv4(ctx, subdomain, domain, ip any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateHostIpv4", reflect.TypeOf((*MockDdnsService)(nil).UpdateHostIpv4), ctx, subdomain, domain, ip)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateHostIPv4", reflect.TypeOf((*MockDdnsService)(nil).UpdateHostIPv4), ctx, subdomain, domain, ip)
 }

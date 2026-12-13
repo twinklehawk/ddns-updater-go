@@ -51,9 +51,9 @@ func (e *NamecheapDdnsError) Error() string {
 	return fmt.Sprintf("Error calling Namecheap DDNS: %d - %s", e.StatusCode, message)
 }
 
-// UpdateHostIpv4 updates the IP address for a host (subdomain + domain) to the specified IP address.
+// UpdateHostIPv4 updates the IP address for a host (subdomain + domain) to the specified IP address.
 // Namecheap only supports DDNS with IPv4 addresses.
-func (client *NamecheapDdnsClient) UpdateHostIpv4(
+func (client *NamecheapDdnsClient) UpdateHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,

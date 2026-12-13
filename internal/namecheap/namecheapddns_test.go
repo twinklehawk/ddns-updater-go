@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestUpdateHostIpv4(t *testing.T) {
+func TestUpdateHostIPv4(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			t.Errorf("expected GET request, got %s", r.Method)
@@ -34,7 +34,7 @@ func TestUpdateHostIpv4(t *testing.T) {
 
 	client := NewClient(server.URL, "test-pass")
 
-	err := client.UpdateHostIpv4(
+	err := client.UpdateHostIPv4(
 		context.Background(),
 		"test",
 		"domain.com",
@@ -45,7 +45,7 @@ func TestUpdateHostIpv4(t *testing.T) {
 	}
 }
 
-func TestUpdateHostIpv4Failure(t *testing.T) {
+func TestUpdateHostIPv4Failure(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
 		w.WriteHeader(http.StatusInternalServerError)
@@ -58,7 +58,7 @@ func TestUpdateHostIpv4Failure(t *testing.T) {
 
 	client := NewClient(server.URL, "test-pass")
 
-	err := client.UpdateHostIpv4(
+	err := client.UpdateHostIPv4(
 		context.Background(),
 		"test",
 		"domain.com",
