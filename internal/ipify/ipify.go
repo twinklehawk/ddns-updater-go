@@ -12,26 +12,71 @@ import (
 )
 
 const (
-	defaultBaseUrl = "https://api.ipify.org"
+	defaultBaseURL     = "https://api.ipify.org"
+	defaultIPv6BaseURL = "https://api64.ipify.org"
+	defaultUserAgent   = "ddns-updater-go"
 )
 
 // IpifyClient implements calls to Ipify APIs.
 type IpifyClient struct {
-	httpClient *http.Client
-	baseUrl    string
+	httpClient  *http.Client
+	baseURL     string
+	ipv6BaseURL string
+	userAgent   string
+}
+
+// Option configures an [IpifyClient].
+type Option func(*IpifyClient)
+
+// WithBaseURL sets the base URL used for retrieving an IPv4 address. By default, "https://api.ipify.org" is used.
+// Empty values are ignored.
+func WithBaseURL(baseURL string) Option {
+	return func(c *IpifyClient) {
+		if baseURL != "" {
+			c.baseURL = baseURL
+		}
+	}
+}
+
+// WithIPv6BaseURL sets the base URL used for retrieving an IPv6 address. By default, "https://api64.ipify.org" is used.
+// Empty values are ignored.
+func WithIPv6BaseURL(baseURL string) Option {
+	return func(c *IpifyClient) {
+		if baseURL != "" {
+			c.ipv6BaseURL = baseURL
+		}
+	}
+}
+
+// WithHTTPClient sets the [http.Client] used to send requests. By default, a client with a
+// 30 second timeout is used. A nil client is ignored.
+func WithHTTPClient(httpClient *http.Client) Option {
+	return func(c *IpifyClient) {
+		if httpClient != nil {
+			c.httpClient = httpClient
+		}
+	}
+}
+
+// WithUserAgent sets the User-Agent header sent with requests. By default, "ddns-updater-go" is used.
+func WithUserAgent(userAgent string) Option {
+	return func(c *IpifyClient) {
+		c.userAgent = userAgent
+	}
 }
 
 // NewClient builds a new [IpifyClient] instance.
-//
-// If baseUrl is empty, the default ipify URL is used.
-func NewClient(baseUrl string) *IpifyClient {
-	if baseUrl == "" {
-		baseUrl = defaultBaseUrl
+func NewClient(opts ...Option) *IpifyClient {
+	c := &IpifyClient{
+		httpClient:  &http.Client{Timeout: 30 * time.Second},
+		baseURL:     defaultBaseURL,
+		ipv6BaseURL: defaultIPv6BaseURL,
+		userAgent:   defaultUserAgent,
 	}
-	return &IpifyClient{
-		httpClient: &http.Client{Timeout: 30 * time.Second},
-		baseUrl:    baseUrl,
+	for _, opt := range opts {
+		opt(c)
 	}
+	return c
 }
 
 // IpifyError indicates an error calling an Ipify API.
@@ -55,11 +100,14 @@ func (e *IpifyError) Error() string {
 
 // GetCurrentIp returns the current WAN IP address
 func (client *IpifyClient) GetCurrentIp(ctx context.Context) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseUrl, http.NoBody)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseURL, http.NoBody)
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %w", err)
 	}
 	req.Header.Set("Accept", "text/plain")
+	if client.userAgent != "" {
+		req.Header.Set("User-Agent", client.userAgent)
+	}
 	resp, err := client.httpClient.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("failed to execute request: %w", err)
