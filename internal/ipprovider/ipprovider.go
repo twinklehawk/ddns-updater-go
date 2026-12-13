@@ -2,10 +2,10 @@ package ipprovider
 
 import "context"
 
-//go:generate go tool mockgen -destination=../mocks/mock_ipprovider.go -package=mocks . CurrentIpProvider
+//go:generate go tool mockgen -destination=../mocks/mock_ipprovider.go -package=mocks . CurrentIPProvider
 
-// A CurrentIpProvider determines the current IP address.
-type CurrentIpProvider interface {
-	// GetCurrentIp returns the current WAN IP address.
-	GetCurrentIp(ctx context.Context) (string, error)
+// A CurrentIPProvider determines the current IP address.
+type CurrentIPProvider interface {
+	// GetCurrentIP returns the current WAN IP address.
+	GetCurrentIP(ctx context.Context) (string, error)
 }

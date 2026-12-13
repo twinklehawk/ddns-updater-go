@@ -86,7 +86,7 @@ func (e *IfConfigError) Error() string {
 }
 
 // GetCurrentIp returns the current WAN IP address
-func (client *IfConfigClient) GetCurrentIp(ctx context.Context) (string, error) {
+func (client *IfConfigClient) GetCurrentIP(ctx context.Context) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseURL+"/ip", http.NoBody)
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %w", err)

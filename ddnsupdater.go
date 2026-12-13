@@ -13,7 +13,7 @@ import (
 // A ddnsUpdater updates DNS records for hosts to the current IP address.
 // The [ddnsUpdater.processDdnsEntry] function is the entry point for updating DDNS data.
 type ddnsUpdater struct {
-	ipProviders  []ipprovider.CurrentIpProvider
+	ipProviders  []ipprovider.CurrentIPProvider
 	ddnsServices map[string]ddnsservice.DdnsService
 }
 
@@ -23,7 +23,7 @@ func (updater ddnsUpdater) processDdnsEntry(ddnsEntry config.DdnsConfig) error {
 		return fmt.Errorf("ddns provider not supported: %s", ddnsEntry.Provider)
 	}
 
-	currentIp, err := updater.getCurrentIpAddress()
+	currentIp, err := updater.getCurrentIPAddress()
 	if err != nil {
 		return err
 	}
@@ -45,10 +45,10 @@ func (updater ddnsUpdater) processDdnsEntry(ddnsEntry config.DdnsConfig) error {
 	return nil
 }
 
-func (updater ddnsUpdater) getCurrentIpAddress() (string, error) {
+func (updater ddnsUpdater) getCurrentIPAddress() (string, error) {
 	var currentIp string
 	for _, provider := range updater.ipProviders {
-		ip, err := provider.GetCurrentIp(context.Background())
+		ip, err := provider.GetCurrentIP(context.Background())
 		if err != nil {
 			slog.Warn("failed to get IP from provider", slog.Any("error", err))
 		} else {
