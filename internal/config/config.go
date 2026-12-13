@@ -17,6 +17,10 @@ type DdnsConfig struct {
 	Provider string
 	// Subdomains is the list of subdomains that should have DDNS records updated with the current IP address.
 	Subdomains []string
+	// SetIPv4 controls if DDNS records for IPv4 addresses are set.
+	SetIPv4 bool
+	// SetIPv6 controls if DDNS records for IPv6 addresses are set.
+	SetIPv6 bool
 }
 
 // NamecheapConfig is the configuration for calling namecheap.
