@@ -12,26 +12,58 @@ import (
 )
 
 const (
-	defaultBaseUrl = "https://ifconfig.me"
+	defaultBaseURL   = "https://ifconfig.me"
+	defaultUserAgent = "ddns-updater-go"
 )
 
 // IfConfigClient implements calls to IfConfig APIs.
 type IfConfigClient struct {
 	httpClient *http.Client
-	baseUrl    string
+	baseURL    string
+	userAgent  string
+}
+
+// Option configures an [IfConfigClient].
+type Option func(*IfConfigClient)
+
+// WithBaseURL sets the base URL of the IfConfig API. By default, "https://ifconfig.me" is used.
+// Empty values are ignored.
+func WithBaseURL(baseURL string) Option {
+	return func(c *IfConfigClient) {
+		if baseURL != "" {
+			c.baseURL = baseURL
+		}
+	}
+}
+
+// WithHTTPClient sets the [http.Client] used to send requests. By default, a client with a
+// 30 second timeout is used. A nil client is ignored.
+func WithHTTPClient(httpClient *http.Client) Option {
+	return func(c *IfConfigClient) {
+		if httpClient != nil {
+			c.httpClient = httpClient
+		}
+	}
+}
+
+// WithUserAgent sets the User-Agent header sent with requests. By default, "ddns-updater-go" is used.
+func WithUserAgent(userAgent string) Option {
+	return func(c *IfConfigClient) {
+		c.userAgent = userAgent
+	}
 }
 
 // NewClient builds a new [IfConfigClient] instance.
-//
-// If baseUrl is empty, the default ifconfig URL is used.
-func NewClient(baseUrl string) *IfConfigClient {
-	if baseUrl == "" {
-		baseUrl = defaultBaseUrl
-	}
-	return &IfConfigClient{
+func NewClient(opts ...Option) *IfConfigClient {
+	c := &IfConfigClient{
 		httpClient: &http.Client{Timeout: 30 * time.Second},
-		baseUrl:    baseUrl,
+		baseURL:    defaultBaseURL,
+		userAgent:  defaultUserAgent,
 	}
+	for _, opt := range opts {
+		opt(c)
+	}
+	return c
 }
 
 // IfConfigError indicates an error calling an IfConfig API.
@@ -55,11 +87,14 @@ func (e *IfConfigError) Error() string {
 
 // GetCurrentIp returns the current WAN IP address
 func (client *IfConfigClient) GetCurrentIp(ctx context.Context) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseUrl+"/ip", http.NoBody)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseURL+"/ip", http.NoBody)
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %w", err)
 	}
 	req.Header.Set("Accept", "text/plain")
+	if client.userAgent != "" {
+		req.Header.Set("User-Agent", client.userAgent)
+	}
 	resp, err := client.httpClient.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("failed to execute request: %w", err)
