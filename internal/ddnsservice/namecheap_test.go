@@ -6,7 +6,7 @@ import (
 )
 
 func TestGetHostIPv4(t *testing.T) {
-	client := NewNamecheapDdnsService(nil)
+	client := NewNamecheapDDNSService(nil)
 
 	resp, err := client.GetHostIPv4(
 		context.Background(),

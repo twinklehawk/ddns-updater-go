@@ -35,20 +35,20 @@ namecheap:
 		t.Fatalf("expected non-nil config, received nil")
 	}
 
-	if config.Ddns.Domain != "example.com" {
-		t.Errorf("expected 'example.com' domain, found %s", config.Ddns.Domain)
+	if config.DDNS.Domain != "example.com" {
+		t.Errorf("expected 'example.com' domain, found %s", config.DDNS.Domain)
 	}
-	if config.Ddns.Provider != "namecheap" {
-		t.Errorf("expected 'namecheap' provider, found %s", config.Ddns.Provider)
+	if config.DDNS.Provider != "namecheap" {
+		t.Errorf("expected 'namecheap' provider, found %s", config.DDNS.Provider)
 	}
-	if len := len(config.Ddns.Subdomains); len != 2 {
+	if len := len(config.DDNS.Subdomains); len != 2 {
 		t.Errorf("expected 2 subdomains, found %d", len)
 	}
-	if config.Ddns.Subdomains[0] != "test" {
-		t.Errorf("expected 'test' domain, found %s", config.Ddns.Subdomains[0])
+	if config.DDNS.Subdomains[0] != "test" {
+		t.Errorf("expected 'test' domain, found %s", config.DDNS.Subdomains[0])
 	}
-	if config.Ddns.Subdomains[1] != "test2" {
-		t.Errorf("expected 'test2' subdomain, found %s", config.Ddns.Subdomains[1])
+	if config.DDNS.Subdomains[1] != "test2" {
+		t.Errorf("expected 'test2' subdomain, found %s", config.DDNS.Subdomains[1])
 	}
 	if config.Namecheap.Password != "test-pass" {
 		t.Errorf("expected 'test-pass' namecheap password, found %s", config.Namecheap.Password)

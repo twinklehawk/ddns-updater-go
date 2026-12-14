@@ -10,38 +10,38 @@ import (
 )
 
 const (
-	defaultBaseUrl = "https://dynamicdns.park-your-domain.com"
+	defaultBaseURL = "https://dynamicdns.park-your-domain.com"
 )
 
-// NamecheapDdnsClient implements calls to update Namecheap DDNS records.
-type NamecheapDdnsClient struct {
+// NamecheapDDNSClient implements calls to update Namecheap DDNS records.
+type NamecheapDDNSClient struct {
 	httpClient *http.Client
-	baseUrl    string
+	baseURL    string
 	password   string
 }
 
-// NewClient builds a new [NamecheapDdnsClient] instance.
+// NewClient builds a new [NamecheapDDNSClient] instance.
 //
-// If baseUrl is empty, the default ipify URL is used.
-func NewClient(baseUrl string, password string) *NamecheapDdnsClient {
-	if baseUrl == "" {
-		baseUrl = defaultBaseUrl
+// If baseURL is empty, the default ipify URL is used.
+func NewClient(baseURL string, password string) *NamecheapDDNSClient {
+	if baseURL == "" {
+		baseURL = defaultBaseURL
 	}
-	return &NamecheapDdnsClient{
+	return &NamecheapDDNSClient{
 		httpClient: &http.Client{Timeout: 30 * time.Second},
-		baseUrl:    baseUrl,
+		baseURL:    baseURL,
 		password:   password,
 	}
 }
 
-// NamecheapDdnsError indicates an error calling the Namecheap DDNS API.
-type NamecheapDdnsError struct {
+// NamecheapDDNSError indicates an error calling the Namecheap DDNS API.
+type NamecheapDDNSError struct {
 	StatusCode int
 	Message    string
 }
 
-// Error returns the error string for a [NamecheapDdnsError] instance.
-func (e *NamecheapDdnsError) Error() string {
+// Error returns the error string for a [NamecheapDDNSError] instance.
+func (e *NamecheapDDNSError) Error() string {
 	var message string
 	if e.Message != "" {
 		message = e.Message
@@ -53,13 +53,13 @@ func (e *NamecheapDdnsError) Error() string {
 
 // UpdateHostIPv4 updates the IP address for a host (subdomain + domain) to the specified IP address.
 // Namecheap only supports DDNS with IPv4 addresses.
-func (client *NamecheapDdnsClient) UpdateHostIPv4(
+func (client *NamecheapDDNSClient) UpdateHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,
 	ip string,
 ) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseUrl+"/update", http.NoBody)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseURL+"/update", http.NoBody)
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)
 	}
@@ -80,7 +80,7 @@ func (client *NamecheapDdnsClient) UpdateHostIPv4(
 	}()
 
 	if resp.StatusCode != http.StatusOK {
-		return &NamecheapDdnsError{
+		return &NamecheapDDNSError{
 			StatusCode: resp.StatusCode,
 			Message:    fmt.Sprintf("status %d", resp.StatusCode),
 		}

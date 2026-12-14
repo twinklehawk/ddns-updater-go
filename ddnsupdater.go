@@ -14,10 +14,10 @@ import (
 // The [ddnsUpdater.processDdnsEntry] function is the entry point for updating DDNS data.
 type ddnsUpdater struct {
 	ipProviders  []ipprovider.CurrentIPProvider
-	ddnsServices map[string]ddnsservice.DdnsService
+	ddnsServices map[string]ddnsservice.DDNSService
 }
 
-func (updater ddnsUpdater) processDdnsEntry(ddnsEntry config.DdnsConfig) error {
+func (updater ddnsUpdater) processDDNSEntry(ddnsEntry config.DDNSConfig) error {
 	service := updater.ddnsServices[ddnsEntry.Provider]
 	if service == nil {
 		return fmt.Errorf("ddns provider not supported: %s", ddnsEntry.Provider)
@@ -66,7 +66,7 @@ func processDdnsHost(
 	subdomain string,
 	domain string,
 	ip string,
-	service ddnsservice.DdnsService,
+	service ddnsservice.DDNSService,
 ) error {
 	configuredIp, err := service.GetHostIPv4(
 		context.Background(),

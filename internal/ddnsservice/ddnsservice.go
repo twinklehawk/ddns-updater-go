@@ -4,10 +4,10 @@ package ddnsservice
 
 import "context"
 
-//go:generate go tool mockgen -destination=../mocks/mock_ddnsservice.go -package=mocks . DdnsService
+//go:generate go tool mockgen -destination=../mocks/mock_ddnsservice.go -package=mocks . DDNSService
 
-// A DdnsService reads and writes DDNS records for a host.
-type DdnsService interface {
+// A DDNSService reads and writes DDNS records for a host.
+type DDNSService interface {
 	// GetHostIPv4 retrieves the currently configured IP address for the host (subdomain + domain).
 	GetHostIPv4(
 		ctx context.Context,

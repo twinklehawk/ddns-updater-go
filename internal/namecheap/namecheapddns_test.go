@@ -68,7 +68,7 @@ func TestUpdateHostIPv4Failure(t *testing.T) {
 		t.Fatalf("missing expected error")
 	}
 
-	e, ok := err.(*NamecheapDdnsError)
+	e, ok := err.(*NamecheapDDNSError)
 	if !ok {
 		t.Fatalf("expected *NamecheapDdnsError type, got %T", e)
 	}

@@ -3,13 +3,13 @@ package config
 
 // Config is the configuration for the ddns-updater-go command.
 type Config struct {
-	Ddns      DdnsConfig
+	DDNS      DDNSConfig `yaml:"ddns"`
 	Namecheap NamecheapConfig
 	Porkbun   PorkbunConfig
 }
 
-// DdnsConfig is the configuration for the domains that the command should update.
-type DdnsConfig struct {
+// DDNSConfig is the configuration for the domains that the command should update.
+type DDNSConfig struct {
 	// Domain is the top level domain, for example "example.com".
 	Domain string
 	// Provider is the DDNS provider, or what service provides the nameservers the domain uses.
@@ -18,9 +18,9 @@ type DdnsConfig struct {
 	// Subdomains is the list of subdomains that should have DDNS records updated with the current IP address.
 	Subdomains []string
 	// SetIPv4 controls if DDNS records for IPv4 addresses are set.
-	SetIPv4 bool
+	SetIPv4 bool `yaml:"set-ipv4"`
 	// SetIPv6 controls if DDNS records for IPv6 addresses are set.
-	SetIPv6 bool
+	SetIPv6 bool `yaml:"set-ipv6"`
 }
 
 // NamecheapConfig is the configuration for calling namecheap.
@@ -31,6 +31,6 @@ type NamecheapConfig struct {
 
 // PorkbunConfig is the configuration for calling porkbun.
 type PorkbunConfig struct {
-	ApiKey       string
-	SecretApiKey string
+	APIKey       string `yaml:"api-key"`
+	SecretAPIKey string `yaml:"secret-api-key"`
 }

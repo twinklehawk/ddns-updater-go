@@ -29,7 +29,7 @@ func TestGetHostIPv4_Success(t *testing.T) {
 		porkbun.RecordTypeA,
 		"test",
 	).Return(&recordsResponse, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
 	ip, err := service.GetHostIPv4(context.Background(), "test", "test.com")
 
@@ -55,7 +55,7 @@ func TestGetHostIPv4_ReturnsEmptyWhenNoRecord(t *testing.T) {
 		porkbun.RecordTypeA,
 		"test",
 	).Return(&recordsResponse, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
 	ip, err := service.GetHostIPv4(context.Background(), "test", "test.com")
 
@@ -96,7 +96,7 @@ func TestGetHostIPv4_FailsWhenMultipleRecords(t *testing.T) {
 		porkbun.RecordTypeA,
 		"test",
 	).Return(&recordsResponse, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
 	ip, err := service.GetHostIPv4(context.Background(), "test", "test.com")
 
@@ -124,7 +124,7 @@ func TestUpdateHostIPv4_Success(t *testing.T) {
 		"test",
 		&expectedRequest,
 	).Return(&porkbun.EditDNSRecordByNameTypeResponse{}, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
 	err := service.UpdateHostIPv4(
 		context.Background(),
