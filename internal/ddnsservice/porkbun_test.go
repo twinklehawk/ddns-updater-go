@@ -9,7 +9,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-func TestGetHostIpv4_Success(t *testing.T) {
+func TestGetHostIPv4_Success(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	mockClient := mocks.NewMockPorkbunClient(ctrl)
@@ -29,9 +29,9 @@ func TestGetHostIpv4_Success(t *testing.T) {
 		porkbun.RecordTypeA,
 		"test",
 	).Return(&recordsResponse, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
-	ip, err := service.GetHostIpv4(context.Background(), "test", "test.com")
+	ip, err := service.GetHostIPv4(context.Background(), "test", "test.com")
 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -41,7 +41,7 @@ func TestGetHostIpv4_Success(t *testing.T) {
 	}
 }
 
-func TestGetHostIpv4_ReturnsEmptyWhenNoRecord(t *testing.T) {
+func TestGetHostIPv4_ReturnsEmptyWhenNoRecord(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	mockClient := mocks.NewMockPorkbunClient(ctrl)
@@ -55,9 +55,9 @@ func TestGetHostIpv4_ReturnsEmptyWhenNoRecord(t *testing.T) {
 		porkbun.RecordTypeA,
 		"test",
 	).Return(&recordsResponse, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
-	ip, err := service.GetHostIpv4(context.Background(), "test", "test.com")
+	ip, err := service.GetHostIPv4(context.Background(), "test", "test.com")
 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -67,7 +67,7 @@ func TestGetHostIpv4_ReturnsEmptyWhenNoRecord(t *testing.T) {
 	}
 }
 
-func TestGetHostIpv4_FailsWhenMultipleRecords(t *testing.T) {
+func TestGetHostIPv4_FailsWhenMultipleRecords(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	mockClient := mocks.NewMockPorkbunClient(ctrl)
@@ -96,9 +96,9 @@ func TestGetHostIpv4_FailsWhenMultipleRecords(t *testing.T) {
 		porkbun.RecordTypeA,
 		"test",
 	).Return(&recordsResponse, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
-	ip, err := service.GetHostIpv4(context.Background(), "test", "test.com")
+	ip, err := service.GetHostIPv4(context.Background(), "test", "test.com")
 
 	if err == nil {
 		t.Errorf("expected error but none found")
@@ -108,7 +108,7 @@ func TestGetHostIpv4_FailsWhenMultipleRecords(t *testing.T) {
 	}
 }
 
-func TestUpdateHostIpv4_Success(t *testing.T) {
+func TestUpdateHostIPv4_Success(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	mockClient := mocks.NewMockPorkbunClient(ctrl)
@@ -124,9 +124,9 @@ func TestUpdateHostIpv4_Success(t *testing.T) {
 		"test",
 		&expectedRequest,
 	).Return(&porkbun.EditDNSRecordByNameTypeResponse{}, nil)
-	service := porkbunDdnsService{client: mockClient}
+	service := porkbunDDNSService{client: mockClient}
 
-	err := service.UpdateHostIpv4(
+	err := service.UpdateHostIPv4(
 		context.Background(),
 		"test",
 		"test.com",

@@ -81,7 +81,7 @@ func TestNewClientOptionsAppliedInOrder(t *testing.T) {
 	}
 }
 
-func TestGetCurrentIp(t *testing.T) {
+func TestGetCurrentIP(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			t.Errorf("expected GET request, got %s", r.Method)
@@ -104,7 +104,7 @@ func TestGetCurrentIp(t *testing.T) {
 
 	client := NewClient(WithBaseURL(server.URL))
 
-	resp, err := client.GetCurrentIp(context.Background())
+	resp, err := client.GetCurrentIP(context.Background())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -114,7 +114,7 @@ func TestGetCurrentIp(t *testing.T) {
 	}
 }
 
-func TestGetCurrentIpUsesProvidedHTTPClient(t *testing.T) {
+func TestGetCurrentIPUsesProvidedHTTPClient(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("192.168.1.1"))
@@ -127,7 +127,7 @@ func TestGetCurrentIpUsesProvidedHTTPClient(t *testing.T) {
 		WithHTTPClient(&http.Client{Transport: transport}),
 	)
 
-	if _, err := client.GetCurrentIp(context.Background()); err != nil {
+	if _, err := client.GetCurrentIP(context.Background()); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if transport.calls != 1 {
@@ -135,7 +135,7 @@ func TestGetCurrentIpUsesProvidedHTTPClient(t *testing.T) {
 	}
 }
 
-func TestGetCurrentIpUserAgent(t *testing.T) {
+func TestGetCurrentIPUserAgent(t *testing.T) {
 	tests := []struct {
 		name     string
 		opts     []Option
@@ -159,14 +159,14 @@ func TestGetCurrentIpUserAgent(t *testing.T) {
 			opts := append([]Option{WithBaseURL(server.URL)}, tt.opts...)
 			client := NewClient(opts...)
 
-			if _, err := client.GetCurrentIp(context.Background()); err != nil {
+			if _, err := client.GetCurrentIP(context.Background()); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 		})
 	}
 }
 
-func TestGetCurrentIpRequestFailure(t *testing.T) {
+func TestGetCurrentIPRequestFailure(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
 		w.WriteHeader(http.StatusInternalServerError)
@@ -179,7 +179,7 @@ func TestGetCurrentIpRequestFailure(t *testing.T) {
 
 	client := NewClient(WithBaseURL(server.URL))
 
-	resp, err := client.GetCurrentIp(context.Background())
+	resp, err := client.GetCurrentIP(context.Background())
 	if resp != "" {
 		t.Errorf("expected empty response, got %s", resp)
 	}

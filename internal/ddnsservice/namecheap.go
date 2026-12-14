@@ -8,20 +8,20 @@ import (
 	"github.com/twinklehawk/ddns-updater-go/internal/namecheap"
 )
 
-type namecheapDdnsService struct {
-	client *namecheap.NamecheapDdnsClient
+type namecheapDDNSService struct {
+	client *namecheap.NamecheapDDNSClient
 }
 
-// NewNamecheapDdnsService creates a new [DdnsService] instance for Namecheap.
-func NewNamecheapDdnsService(client *namecheap.NamecheapDdnsClient) DdnsService {
-	return &namecheapDdnsService{client: client}
+// NewNamecheapDDNSService creates a new [DDNSService] instance for Namecheap.
+func NewNamecheapDDNSService(client *namecheap.NamecheapDDNSClient) DDNSService {
+	return &namecheapDDNSService{client: client}
 }
 
-// See [DdnsService.GetHostIpv4].
+// See [DDNSService.GetHostIPv4].
 //
 // Namecheap does not support retrieving the currently configured IP address, so this function
 // looks up the IP address associated to the host using a normal DNS lookup.
-func (service *namecheapDdnsService) GetHostIpv4(
+func (service *namecheapDDNSService) GetHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,
@@ -42,12 +42,12 @@ func (service *namecheapDdnsService) GetHostIpv4(
 	return addr[0].String(), nil
 }
 
-// See [DdnsService.UpdateHostIpv4].
-func (service *namecheapDdnsService) UpdateHostIpv4(
+// See [DDNSService.UpdateHostIPv4].
+func (service *namecheapDDNSService) UpdateHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,
 	ip string,
 ) error {
-	return service.client.UpdateHostIpv4(ctx, subdomain, domain, ip)
+	return service.client.UpdateHostIPv4(ctx, subdomain, domain, ip)
 }

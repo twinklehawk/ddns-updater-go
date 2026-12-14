@@ -13,17 +13,17 @@ import (
 // A ddnsUpdater updates DNS records for hosts to the current IP address.
 // The [ddnsUpdater.processDdnsEntry] function is the entry point for updating DDNS data.
 type ddnsUpdater struct {
-	ipProviders  []ipprovider.CurrentIpProvider
-	ddnsServices map[string]ddnsservice.DdnsService
+	ipProviders  []ipprovider.CurrentIPProvider
+	ddnsServices map[string]ddnsservice.DDNSService
 }
 
-func (updater ddnsUpdater) processDdnsEntry(ddnsEntry config.DdnsConfig) error {
+func (updater ddnsUpdater) processDDNSEntry(ddnsEntry config.DDNSConfig) error {
 	service := updater.ddnsServices[ddnsEntry.Provider]
 	if service == nil {
 		return fmt.Errorf("ddns provider not supported: %s", ddnsEntry.Provider)
 	}
 
-	currentIp, err := updater.getCurrentIpAddress()
+	currentIp, err := updater.getCurrentIPAddress()
 	if err != nil {
 		return err
 	}
@@ -45,10 +45,10 @@ func (updater ddnsUpdater) processDdnsEntry(ddnsEntry config.DdnsConfig) error {
 	return nil
 }
 
-func (updater ddnsUpdater) getCurrentIpAddress() (string, error) {
+func (updater ddnsUpdater) getCurrentIPAddress() (string, error) {
 	var currentIp string
 	for _, provider := range updater.ipProviders {
-		ip, err := provider.GetCurrentIp(context.Background())
+		ip, err := provider.GetCurrentIP(context.Background())
 		if err != nil {
 			slog.Warn("failed to get IP from provider", slog.Any("error", err))
 		} else {
@@ -66,9 +66,9 @@ func processDdnsHost(
 	subdomain string,
 	domain string,
 	ip string,
-	service ddnsservice.DdnsService,
+	service ddnsservice.DDNSService,
 ) error {
-	configuredIp, err := service.GetHostIpv4(
+	configuredIp, err := service.GetHostIPv4(
 		context.Background(),
 		subdomain,
 		domain,
@@ -81,7 +81,7 @@ func processDdnsHost(
 		return nil
 	}
 	slog.Info("updating IP for changed domain " + subdomain)
-	err = service.UpdateHostIpv4(context.Background(), subdomain, domain, ip)
+	err = service.UpdateHostIPv4(context.Background(), subdomain, domain, ip)
 	if err != nil {
 		return fmt.Errorf("failed to update IP for subdomain %s: %w", subdomain, err)
 	}

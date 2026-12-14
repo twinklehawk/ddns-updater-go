@@ -28,17 +28,17 @@ type PorkbunClient interface {
 	) (*porkbun.EditDNSRecordByNameTypeResponse, error)
 }
 
-type porkbunDdnsService struct {
+type porkbunDDNSService struct {
 	client PorkbunClient
 }
 
-// NewPorkbunDdnsService creates a new [DdnsService] for Porkbun.
-func NewPorkbunDdnsService(client *porkbun.Client) DdnsService {
-	return &porkbunDdnsService{client: client}
+// NewPorkbunDDNSService creates a new [DDNSService] for Porkbun.
+func NewPorkbunDDNSService(client *porkbun.Client) DDNSService {
+	return &porkbunDDNSService{client: client}
 }
 
-// See [DdnsService.GetHostIpv4].
-func (service *porkbunDdnsService) GetHostIpv4(
+// See [DDNSService.GetHostIPv4].
+func (service *porkbunDDNSService) GetHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,
@@ -62,8 +62,8 @@ func (service *porkbunDdnsService) GetHostIpv4(
 	}
 }
 
-// See [DdnsService.UpdateHostIpv4].
-func (service *porkbunDdnsService) UpdateHostIpv4(
+// See [DDNSService.UpdateHostIpv4].
+func (service *porkbunDDNSService) UpdateHostIPv4(
 	ctx context.Context,
 	subdomain string,
 	domain string,

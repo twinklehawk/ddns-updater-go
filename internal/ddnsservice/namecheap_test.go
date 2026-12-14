@@ -5,10 +5,10 @@ import (
 	"testing"
 )
 
-func TestGetHostIpv4(t *testing.T) {
-	client := NewNamecheapDdnsService(nil)
+func TestGetHostIPv4(t *testing.T) {
+	client := NewNamecheapDDNSService(nil)
 
-	resp, err := client.GetHostIpv4(
+	resp, err := client.GetHostIPv4(
 		context.Background(),
 		"",
 		"localhost",

@@ -45,8 +45,8 @@ func run() error {
 		ddnsServices: buildDdnsServices(config),
 	}
 
-	slog.Info("processing ddns for domain: " + config.Ddns.Domain)
-	err = updater.processDdnsEntry(config.Ddns)
+	slog.Info("processing ddns for domain: " + config.DDNS.Domain)
+	err = updater.processDDNSEntry(config.DDNS)
 	if err != nil {
 		return err
 	}
@@ -55,19 +55,19 @@ func run() error {
 	return nil
 }
 
-func buildIpProviders() []ipprovider.CurrentIpProvider {
-	return []ipprovider.CurrentIpProvider{
+func buildIpProviders() []ipprovider.CurrentIPProvider {
+	return []ipprovider.CurrentIPProvider{
 		ipify.NewClient(),
 		ifconfig.NewClient(),
 	}
 }
 
-func buildDdnsServices(config *config.Config) map[string]ddnsservice.DdnsService {
-	ddnsServices := make(map[string]ddnsservice.DdnsService)
+func buildDdnsServices(config *config.Config) map[string]ddnsservice.DDNSService {
+	ddnsServices := make(map[string]ddnsservice.DDNSService)
 	namecheapClient := namecheap.NewClient("", config.Namecheap.Password)
-	ddnsServices["namecheap"] = ddnsservice.NewNamecheapDdnsService(namecheapClient)
-	porkbunClient := porkbun.NewClient(config.Porkbun.ApiKey, config.Porkbun.SecretApiKey)
-	ddnsServices["porkbun"] = ddnsservice.NewPorkbunDdnsService(porkbunClient)
+	ddnsServices["namecheap"] = ddnsservice.NewNamecheapDDNSService(namecheapClient)
+	porkbunClient := porkbun.NewClient(config.Porkbun.APIKey, config.Porkbun.SecretAPIKey)
+	ddnsServices["porkbun"] = ddnsservice.NewPorkbunDDNSService(porkbunClient)
 	return ddnsServices
 }
 
@@ -79,11 +79,11 @@ func getEnvConfigMap() []config.EnvConfigEntry {
 		},
 		{
 			Env:     "PORKBUN_API_KEY",
-			Handler: func(s string, c *config.Config) { c.Porkbun.ApiKey = s },
+			Handler: func(s string, c *config.Config) { c.Porkbun.APIKey = s },
 		},
 		{
 			Env:     "PORKBUN_SECRET_API_KEY",
-			Handler: func(s string, c *config.Config) { c.Porkbun.SecretApiKey = s },
+			Handler: func(s string, c *config.Config) { c.Porkbun.SecretAPIKey = s },
 		},
 	}
 }
