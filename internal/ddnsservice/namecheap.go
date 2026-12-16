@@ -42,6 +42,15 @@ func (service *namecheapDDNSService) GetHostIPv4(
 	return addr[0].String(), nil
 }
 
+// Namecheap does not support IPv6 DDNS addresses.
+func (service *namecheapDDNSService) GetHostIPv6(
+	ctx context.Context,
+	subdomain string,
+	domain string,
+) (string, error) {
+	return "", fmt.Errorf("IPv6 not supported for namecheap")
+}
+
 // See [DDNSService.UpdateHostIPv4].
 func (service *namecheapDDNSService) UpdateHostIPv4(
 	ctx context.Context,
@@ -50,4 +59,14 @@ func (service *namecheapDDNSService) UpdateHostIPv4(
 	ip string,
 ) error {
 	return service.client.UpdateHostIPv4(ctx, subdomain, domain, ip)
+}
+
+// Namecheap does not support IPv6 DDNS addresses.
+func (service *namecheapDDNSService) UpdateHostIPv6(
+	ctx context.Context,
+	subdomain string,
+	domain string,
+	ip string,
+) error {
+	return fmt.Errorf("IPv6 not supported for namecheap")
 }
