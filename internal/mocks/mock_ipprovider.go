@@ -11,6 +11,7 @@ package mocks
 
 import (
 	context "context"
+	net "net"
 	reflect "reflect"
 
 	gomock "go.uber.org/mock/gomock"
@@ -41,10 +42,10 @@ func (m *MockCurrentIPProvider) EXPECT() *MockCurrentIPProviderMockRecorder {
 }
 
 // GetCurrentIP mocks base method.
-func (m *MockCurrentIPProvider) GetCurrentIP(ctx context.Context) (string, error) {
+func (m *MockCurrentIPProvider) GetCurrentIP(ctx context.Context) ([]net.IP, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetCurrentIP", ctx)
-	ret0, _ := ret[0].(string)
+	ret0, _ := ret[0].([]net.IP)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

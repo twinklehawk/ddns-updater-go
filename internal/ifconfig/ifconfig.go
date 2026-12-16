@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
+	"net"
 	"net/http"
 	"time"
 )
@@ -86,10 +88,10 @@ func (e *IfConfigError) Error() string {
 }
 
 // GetCurrentIp returns the current WAN IP address
-func (client *IfConfigClient) GetCurrentIP(ctx context.Context) (string, error) {
+func (client *IfConfigClient) GetCurrentIP(ctx context.Context) (_ []net.IP, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseURL+"/ip", http.NoBody)
 	if err != nil {
-		return "", fmt.Errorf("failed to create request: %w", err)
+		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 	req.Header.Set("Accept", "text/plain")
 	if client.userAgent != "" {
@@ -97,7 +99,7 @@ func (client *IfConfigClient) GetCurrentIP(ctx context.Context) (string, error) 
 	}
 	resp, err := client.httpClient.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("failed to execute request: %w", err)
+		return nil, fmt.Errorf("failed to execute request: %w", err)
 	}
 	defer func() {
 		err = errors.Join(err, resp.Body.Close())
@@ -105,15 +107,21 @@ func (client *IfConfigClient) GetCurrentIP(ctx context.Context) (string, error) 
 
 	respData, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return "", fmt.Errorf("failed to read response: %w", err)
+		return nil, fmt.Errorf("failed to read response: %w", err)
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return "", &IfConfigError{
+		return nil, &IfConfigError{
 			StatusCode: resp.StatusCode,
 			Message:    string(respData),
 		}
 	}
+	respText := string(respData)
+	ip := net.ParseIP(respText)
+	if ip == nil {
+		slog.Warn("ignoring invalid ifconfig IP", slog.String("ip", respText))
+		return []net.IP{}, nil
+	}
 
-	return string(respData), err
+	return []net.IP{ip}, err
 }

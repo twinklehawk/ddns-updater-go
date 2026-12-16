@@ -55,6 +55,21 @@ func (mr *MockDDNSServiceMockRecorder) GetHostIPv4(ctx, subdomain, domain any) *
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetHostIPv4", reflect.TypeOf((*MockDDNSService)(nil).GetHostIPv4), ctx, subdomain, domain)
 }
 
+// GetHostIPv6 mocks base method.
+func (m *MockDDNSService) GetHostIPv6(ctx context.Context, subdomain, domain string) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetHostIPv6", ctx, subdomain, domain)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetHostIPv6 indicates an expected call of GetHostIPv6.
+func (mr *MockDDNSServiceMockRecorder) GetHostIPv6(ctx, subdomain, domain any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetHostIPv6", reflect.TypeOf((*MockDDNSService)(nil).GetHostIPv6), ctx, subdomain, domain)
+}
+
 // UpdateHostIPv4 mocks base method.
 func (m *MockDDNSService) UpdateHostIPv4(ctx context.Context, subdomain, domain, ip string) error {
 	m.ctrl.T.Helper()
@@ -67,4 +82,18 @@ func (m *MockDDNSService) UpdateHostIPv4(ctx context.Context, subdomain, domain,
 func (mr *MockDDNSServiceMockRecorder) UpdateHostIPv4(ctx, subdomain, domain, ip any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateHostIPv4", reflect.TypeOf((*MockDDNSService)(nil).UpdateHostIPv4), ctx, subdomain, domain, ip)
+}
+
+// UpdateHostIPv6 mocks base method.
+func (m *MockDDNSService) UpdateHostIPv6(ctx context.Context, subdomain, domain, ip string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateHostIPv6", ctx, subdomain, domain, ip)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpdateHostIPv6 indicates an expected call of UpdateHostIPv6.
+func (mr *MockDDNSServiceMockRecorder) UpdateHostIPv6(ctx, subdomain, domain, ip any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateHostIPv6", reflect.TypeOf((*MockDDNSService)(nil).UpdateHostIPv6), ctx, subdomain, domain, ip)
 }

@@ -2,6 +2,8 @@ package ifconfig
 
 import (
 	"context"
+	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -93,13 +95,31 @@ func TestGetCurrentIP(t *testing.T) {
 
 	client := NewClient(WithBaseURL(server.URL))
 
-	resp, err := client.GetCurrentIP(context.Background())
+	ips, err := client.GetCurrentIP(context.Background())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if resp != "192.168.1.1" {
-		t.Errorf("expected response '192.168.1.1', got %q", resp)
+	if len(ips) != 1 || !ips[0].Equal(net.ParseIP("192.168.1.1")) {
+		t.Errorf("expected [192.168.1.1], got %v", ips)
+	}
+}
+
+func TestGetCurrentIPInvalidAddress(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("not-an-ip"))
+	}))
+	defer server.Close()
+
+	client := NewClient(WithBaseURL(server.URL))
+
+	ips, err := client.GetCurrentIP(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if ips == nil || len(ips) != 0 {
+		t.Errorf("expected empty non-nil slice, got %#v", ips)
 	}
 }
 
@@ -168,17 +188,17 @@ func TestGetCurrentIPRequestFailure(t *testing.T) {
 
 	client := NewClient(WithBaseURL(server.URL))
 
-	resp, err := client.GetCurrentIP(context.Background())
-	if resp != "" {
-		t.Errorf("expected empty response, got %s", resp)
+	ips, err := client.GetCurrentIP(context.Background())
+	if ips != nil {
+		t.Errorf("expected nil response, got %v", ips)
 	}
 	if err == nil {
 		t.Fatalf("missing expected error")
 	}
 
-	e, ok := err.(*IfConfigError)
-	if !ok {
-		t.Fatalf("expected *IfConfigError type, got %T", err)
+	var e *IfConfigError
+	if !errors.As(err, &e) {
+		t.Fatalf("expected *IfConfigError in error chain, got %T: %v", err, err)
 	}
 	if e.StatusCode != http.StatusInternalServerError {
 		t.Errorf("expected 500 response code, got %d", e.StatusCode)

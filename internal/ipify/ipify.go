@@ -7,13 +7,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
+	"net"
 	"net/http"
 	"time"
 )
 
 const (
 	defaultBaseURL     = "https://api.ipify.org"
-	defaultIPv6BaseURL = "https://api64.ipify.org"
+	defaultIPv6BaseURL = "https://api6.ipify.org"
 	defaultUserAgent   = "ddns-updater-go"
 )
 
@@ -99,16 +101,40 @@ func (e *IpifyError) Error() string {
 }
 
 // GetCurrentIp returns the current WAN IP address
-func (client *IpifyClient) GetCurrentIP(ctx context.Context) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, client.baseURL, http.NoBody)
+func (client *IpifyClient) GetCurrentIP(ctx context.Context) ([]net.IP, error) {
+	ipv4, err := client.fetchIp(ctx, client.baseURL)
+	if err != nil {
+		return nil, fmt.Errorf("fetching ipv4: %w", err)
+	}
+	ipv6, err := client.fetchIp(ctx, client.ipv6BaseURL)
+	if err != nil {
+		// this request will fail if the current system does not have an IPv6 address
+		slog.Warn("fetching ipv6", slog.Any("error", err))
+	}
+	parsedIPv4 := net.ParseIP(ipv4)
+	parsedIPv6 := net.ParseIP(ipv6)
+
+	ips := make([]net.IP, 0, 2)
+	if parsedIPv4 != nil {
+		ips = append(ips, parsedIPv4)
+	}
+	if parsedIPv6 != nil {
+		ips = append(ips, parsedIPv6)
+	}
+
+	return ips, nil
+}
+
+func (c *IpifyClient) fetchIp(ctx context.Context, url string) (_ string, err error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %w", err)
 	}
 	req.Header.Set("Accept", "text/plain")
-	if client.userAgent != "" {
-		req.Header.Set("User-Agent", client.userAgent)
+	if c.userAgent != "" {
+		req.Header.Set("User-Agent", c.userAgent)
 	}
-	resp, err := client.httpClient.Do(req)
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("failed to execute request: %w", err)
 	}
