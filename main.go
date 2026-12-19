@@ -57,8 +57,8 @@ func run() error {
 
 func buildIpProviders() []ipprovider.CurrentIPProvider {
 	return []ipprovider.CurrentIPProvider{
-		ipify.NewClient(),
-		ifconfig.NewClient(),
+		ipprovider.NewIpifyProvider(ipify.NewClient()),
+		ipprovider.NewIfConfigProvider(ifconfig.NewClient()),
 	}
 }
 

@@ -3,7 +3,6 @@ package ipify
 import (
 	"context"
 	"errors"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -83,6 +82,30 @@ func TestNewClientOptionsAppliedInOrder(t *testing.T) {
 	}
 }
 
+// fetchTests lists the fetch methods along with the option that configures the URL each one should call.
+var fetchTests = []struct {
+	name         string
+	fetch        func(*IpifyClient, context.Context) (string, error)
+	withURL      func(string) Option
+	withOtherURL func(string) Option
+	ip           string
+}{
+	{
+		name:         "FetchIPv4",
+		fetch:        (*IpifyClient).FetchIPv4,
+		withURL:      WithBaseURL,
+		withOtherURL: WithIPv6BaseURL,
+		ip:           "192.168.1.1",
+	},
+	{
+		name:         "FetchIPv6",
+		fetch:        (*IpifyClient).FetchIPv6,
+		withURL:      WithIPv6BaseURL,
+		withOtherURL: WithBaseURL,
+		ip:           "2001:db8::1",
+	},
+}
+
 // newIPServer starts a test server that responds to every request with the given status and body.
 func newIPServer(t *testing.T, status int, body string) *httptest.Server {
 	t.Helper()
@@ -97,76 +120,61 @@ func newIPServer(t *testing.T, status int, body string) *httptest.Server {
 	return server
 }
 
-func TestGetCurrentIP(t *testing.T) {
-	checkRequest := func(w http.ResponseWriter, r *http.Request, body string) {
-		if r.Method != http.MethodGet {
-			t.Errorf("expected GET request, got %s", r.Method)
-		}
-		if path := r.URL.Path; path != "/" {
-			t.Errorf("expected path '/', got %s", path)
-		}
-		if accept := r.Header.Get("Accept"); accept != "text/plain" {
-			t.Errorf("expected accept header text/plain, got %s", accept)
-		}
-		w.Header().Set("Content-Type", "text/plain")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(body))
-	}
-	ipv4Server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		checkRequest(w, r, "192.168.1.1")
-	}))
-	defer ipv4Server.Close()
-	ipv6Server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		checkRequest(w, r, "2001:db8::1")
-	}))
-	defer ipv6Server.Close()
+func TestFetch(t *testing.T) {
+	for _, tt := range fetchTests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet {
+					t.Errorf("expected GET request, got %s", r.Method)
+				}
+				if path := r.URL.Path; path != "/" {
+					t.Errorf("expected path '/', got %s", path)
+				}
+				if accept := r.Header.Get("Accept"); accept != "text/plain" {
+					t.Errorf("expected accept header text/plain, got %s", accept)
+				}
+				w.Header().Set("Content-Type", "text/plain")
+				_, _ = w.Write([]byte(tt.ip))
+			}))
+			defer server.Close()
+			// the URL for the other address family should not be used
+			otherServer := newIPServer(t, http.StatusOK, "wrong server")
 
-	client := NewClient(WithBaseURL(ipv4Server.URL), WithIPv6BaseURL(ipv6Server.URL))
+			client := NewClient(tt.withURL(server.URL), tt.withOtherURL(otherServer.URL))
 
-	ips, err := client.GetCurrentIP(context.Background())
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	expected := []net.IP{net.ParseIP("192.168.1.1"), net.ParseIP("2001:db8::1")}
-	assertIPs(t, expected, ips)
-}
-
-func TestGetCurrentIPIgnoresInvalidAddresses(t *testing.T) {
-	ipv4Server := newIPServer(t, http.StatusOK, "192.168.1.1")
-	ipv6Server := newIPServer(t, http.StatusOK, "not-an-ip")
-
-	client := NewClient(WithBaseURL(ipv4Server.URL), WithIPv6BaseURL(ipv6Server.URL))
-
-	ips, err := client.GetCurrentIP(context.Background())
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	assertIPs(t, []net.IP{net.ParseIP("192.168.1.1")}, ips)
-}
-
-func TestGetCurrentIPUsesProvidedHTTPClient(t *testing.T) {
-	ipv4Server := newIPServer(t, http.StatusOK, "192.168.1.1")
-	ipv6Server := newIPServer(t, http.StatusOK, "2001:db8::1")
-
-	transport := &countingTransport{base: http.DefaultTransport}
-	client := NewClient(
-		WithBaseURL(ipv4Server.URL),
-		WithIPv6BaseURL(ipv6Server.URL),
-		WithHTTPClient(&http.Client{Transport: transport}),
-	)
-
-	if _, err := client.GetCurrentIP(context.Background()); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if transport.calls != 2 {
-		t.Errorf("expected provided http client to be used twice, got %d calls", transport.calls)
+			ip, err := tt.fetch(client, context.Background())
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if ip != tt.ip {
+				t.Errorf("expected %q, got %q", tt.ip, ip)
+			}
+		})
 	}
 }
 
-func TestGetCurrentIPUserAgent(t *testing.T) {
-	tests := []struct {
+func TestFetchUsesProvidedHTTPClient(t *testing.T) {
+	for _, tt := range fetchTests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newIPServer(t, http.StatusOK, tt.ip)
+			transport := &countingTransport{base: http.DefaultTransport}
+			client := NewClient(
+				tt.withURL(server.URL),
+				WithHTTPClient(&http.Client{Transport: transport}),
+			)
+
+			if _, err := tt.fetch(client, context.Background()); err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if transport.calls != 1 {
+				t.Errorf("expected provided http client to be used once, got %d calls", transport.calls)
+			}
+		})
+	}
+}
+
+func TestFetchUserAgent(t *testing.T) {
+	userAgentTests := []struct {
 		name     string
 		opts     []Option
 		expected string
@@ -175,94 +183,69 @@ func TestGetCurrentIPUserAgent(t *testing.T) {
 		{name: "custom", opts: []Option{WithUserAgent("custom-agent")}, expected: "custom-agent"},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if ua := r.Header.Get("User-Agent"); ua != tt.expected {
-					t.Errorf("expected User-Agent %q, got %q", tt.expected, ua)
+	for _, tt := range fetchTests {
+		for _, uaTest := range userAgentTests {
+			t.Run(tt.name+"/"+uaTest.name, func(t *testing.T) {
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					if ua := r.Header.Get("User-Agent"); ua != uaTest.expected {
+						t.Errorf("expected User-Agent %q, got %q", uaTest.expected, ua)
+					}
+					_, _ = w.Write([]byte(tt.ip))
+				}))
+				defer server.Close()
+
+				opts := append([]Option{tt.withURL(server.URL)}, uaTest.opts...)
+				client := NewClient(opts...)
+
+				if _, err := tt.fetch(client, context.Background()); err != nil {
+					t.Fatalf("unexpected error: %v", err)
 				}
-				w.WriteHeader(http.StatusOK)
-				_, _ = w.Write([]byte("192.168.1.1"))
-			}))
-			defer server.Close()
+			})
+		}
+	}
+}
 
-			opts := append([]Option{WithBaseURL(server.URL), WithIPv6BaseURL(server.URL)}, tt.opts...)
-			client := NewClient(opts...)
+func TestFetchErrorResponse(t *testing.T) {
+	for _, tt := range fetchTests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := newIPServer(t, http.StatusInternalServerError, "Some error")
+			client := NewClient(tt.withURL(server.URL))
 
-			if _, err := client.GetCurrentIP(context.Background()); err != nil {
-				t.Fatalf("unexpected error: %v", err)
+			ip, err := tt.fetch(client, context.Background())
+			if ip != "" {
+				t.Errorf("expected empty response, got %q", ip)
+			}
+
+			var e *IpifyError
+			if !errors.As(err, &e) {
+				t.Fatalf("expected *IpifyError in error chain, got %T: %v", err, err)
+			}
+			if e.StatusCode != http.StatusInternalServerError {
+				t.Errorf("expected 500 response code, got %d", e.StatusCode)
+			}
+			if e.Message != "Some error" {
+				t.Errorf("unexpected response body, got %s", e.Message)
 			}
 		})
 	}
 }
 
-func TestGetCurrentIPIPv4RequestFailure(t *testing.T) {
-	ipv4Server := newIPServer(t, http.StatusInternalServerError, "Some error")
-	ipv6Server := newIPServer(t, http.StatusOK, "2001:db8::1")
+func TestFetchUnreachable(t *testing.T) {
+	for _, tt := range fetchTests {
+		t.Run(tt.name, func(t *testing.T) {
+			// a closed server refuses connections, like a host without connectivity for the address family
+			server := newIPServer(t, http.StatusOK, tt.ip)
+			server.Close()
+			client := NewClient(tt.withURL(server.URL))
 
-	client := NewClient(WithBaseURL(ipv4Server.URL), WithIPv6BaseURL(ipv6Server.URL))
-
-	ips, err := client.GetCurrentIP(context.Background())
-	if ips != nil {
-		t.Errorf("expected nil response, got %v", ips)
-	}
-	if err == nil {
-		t.Fatalf("missing expected error")
-	}
-
-	var e *IpifyError
-	if !errors.As(err, &e) {
-		t.Fatalf("expected *IpifyError in error chain, got %T: %v", err, err)
-	}
-	if e.StatusCode != http.StatusInternalServerError {
-		t.Errorf("expected 500 response code, got %d", e.StatusCode)
-	}
-	if e.Message != "Some error" {
-		t.Errorf("unexpected response body, got %s", e.Message)
-	}
-}
-
-func TestGetCurrentIPIPv6RequestFailure(t *testing.T) {
-	ipv4Server := newIPServer(t, http.StatusOK, "192.168.1.1")
-	ipv6Server := newIPServer(t, http.StatusInternalServerError, "Some error")
-
-	client := NewClient(WithBaseURL(ipv4Server.URL), WithIPv6BaseURL(ipv6Server.URL))
-
-	ips, err := client.GetCurrentIP(context.Background())
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	// an IPv6 failure is tolerated and only the IPv4 address is returned
-	assertIPs(t, []net.IP{net.ParseIP("192.168.1.1")}, ips)
-}
-
-func TestGetCurrentIPIPv6Unreachable(t *testing.T) {
-	ipv4Server := newIPServer(t, http.StatusOK, "192.168.1.1")
-	// simulate a host without IPv6 connectivity: the IPv6 endpoint refuses connections
-	ipv6Server := newIPServer(t, http.StatusOK, "2001:db8::1")
-	ipv6URL := ipv6Server.URL
-	ipv6Server.Close()
-
-	client := NewClient(WithBaseURL(ipv4Server.URL), WithIPv6BaseURL(ipv6URL))
-
-	ips, err := client.GetCurrentIP(context.Background())
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	assertIPs(t, []net.IP{net.ParseIP("192.168.1.1")}, ips)
-}
-
-func assertIPs(t *testing.T, expected, actual []net.IP) {
-	t.Helper()
-	if len(actual) != len(expected) {
-		t.Fatalf("expected %v, got %v", expected, actual)
-	}
-	for i := range expected {
-		if !expected[i].Equal(actual[i]) {
-			t.Errorf("expected IP %d to be %v, got %v", i, expected[i], actual[i])
-		}
+			ip, err := tt.fetch(client, context.Background())
+			if err == nil {
+				t.Fatalf("missing expected error")
+			}
+			if ip != "" {
+				t.Errorf("expected empty response, got %q", ip)
+			}
+		})
 	}
 }
 
