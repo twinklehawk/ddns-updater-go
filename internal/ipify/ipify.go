@@ -7,8 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
-	"net"
 	"net/http"
 	"time"
 )
@@ -100,32 +98,18 @@ func (e *IpifyError) Error() string {
 	return fmt.Sprintf("error calling Ipify: %d - %s", e.StatusCode, message)
 }
 
-// GetCurrentIp returns the current WAN IP address
-func (client *IpifyClient) GetCurrentIP(ctx context.Context) ([]net.IP, error) {
-	ipv4, err := client.fetchIp(ctx, client.baseURL)
-	if err != nil {
-		return nil, fmt.Errorf("fetching ipv4: %w", err)
-	}
-	ipv6, err := client.fetchIp(ctx, client.ipv6BaseURL)
-	if err != nil {
-		// this request will fail if the current system does not have an IPv6 address
-		slog.Warn("fetching ipv6", slog.Any("error", err))
-	}
-	parsedIPv4 := net.ParseIP(ipv4)
-	parsedIPv6 := net.ParseIP(ipv6)
-
-	ips := make([]net.IP, 0, 2)
-	if parsedIPv4 != nil {
-		ips = append(ips, parsedIPv4)
-	}
-	if parsedIPv6 != nil {
-		ips = append(ips, parsedIPv6)
-	}
-
-	return ips, nil
+// FetchIPv4 returns the current IPv4 address.
+func (c *IpifyClient) FetchIPv4(ctx context.Context) (_ string, err error) {
+	return c.fetchIP(ctx, c.baseURL)
 }
 
-func (c *IpifyClient) fetchIp(ctx context.Context, url string) (_ string, err error) {
+// FetchIPv6 returns the current IPv6 address.
+// An error is returned if the current system does not have an IPv6 address.
+func (c *IpifyClient) FetchIPv6(ctx context.Context) (_ string, err error) {
+	return c.fetchIP(ctx, c.ipv6BaseURL)
+}
+
+func (c *IpifyClient) fetchIP(ctx context.Context, url string) (_ string, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %w", err)
