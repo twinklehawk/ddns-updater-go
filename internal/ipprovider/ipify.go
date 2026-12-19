@@ -10,6 +10,7 @@ import (
 )
 
 // A [CurrentIPProvider] using Ipify to fetch the current IP addresses.
+// Use [NewIpifyProvider] to create a new instance.
 type IpifyCurrentIPProvider struct {
 	client IpifyClient
 }
@@ -22,11 +23,12 @@ type IpifyClient interface {
 	FetchIPv6(ctx context.Context) (string, error)
 }
 
+// NewIpifyProvider creates a new [IpifyCurrentIPProvider].
 func NewIpifyProvider(client *ipify.IpifyClient) *IpifyCurrentIPProvider {
 	return &IpifyCurrentIPProvider{client: client}
 }
 
-// GetCurrentIp returns the current WAN IP address
+// GetCurrentIp returns the current WAN IP address.
 func (p *IpifyCurrentIPProvider) GetCurrentIP(ctx context.Context) ([]net.IP, error) {
 	ipv4, err := p.client.FetchIPv4(ctx)
 	if err != nil {
