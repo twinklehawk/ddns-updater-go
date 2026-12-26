@@ -41,6 +41,21 @@ func (m *MockPorkbunClient) EXPECT() *MockPorkbunClientMockRecorder {
 	return m.recorder
 }
 
+// CreateDNSRecord mocks base method.
+func (m *MockPorkbunClient) CreateDNSRecord(ctx context.Context, domain string, record *porkbun.CreateDNSRecordRequest) (*porkbun.CreateDNSRecordResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateDNSRecord", ctx, domain, record)
+	ret0, _ := ret[0].(*porkbun.CreateDNSRecordResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateDNSRecord indicates an expected call of CreateDNSRecord.
+func (mr *MockPorkbunClientMockRecorder) CreateDNSRecord(ctx, domain, record any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateDNSRecord", reflect.TypeOf((*MockPorkbunClient)(nil).CreateDNSRecord), ctx, domain, record)
+}
+
 // EditDNSRecordByNameType mocks base method.
 func (m *MockPorkbunClient) EditDNSRecordByNameType(ctx context.Context, domain string, recordType porkbun.RecordType, subdomain string, record *porkbun.EditDNSRecordByNameTypeRequest) (*porkbun.EditDNSRecordByNameTypeResponse, error) {
 	m.ctrl.T.Helper()
