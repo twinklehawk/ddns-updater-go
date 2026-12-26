@@ -117,7 +117,8 @@ func (service *porkbunDDNSService) UpdateHostIPv6(
 }
 
 // updateHost sets the content of the record of the given type for the host (subdomain + domain)
-// to ip, creating the record if it does not already exist.
+// to ip, creating the record if it does not already exist. Returns an error if multiple records
+// of that type already exist for the host.
 func (service *porkbunDDNSService) updateHost(
 	ctx context.Context,
 	subdomain string,
@@ -130,7 +131,8 @@ func (service *porkbunDDNSService) updateHost(
 		return fmt.Errorf("unable to fetch dns records for subdomain %s: %w", subdomain, err)
 	}
 
-	if len(resp.Records) == 0 {
+	switch len(resp.Records) {
+	case 0:
 		req := porkbun.CreateDNSRecordRequest{
 			Name:    subdomain,
 			Type:    recordType,
@@ -142,6 +144,10 @@ func (service *porkbunDDNSService) updateHost(
 			return fmt.Errorf("failed to create %s record for subdomain %s: %w", recordType, subdomain, err)
 		}
 		return nil
+	case 1:
+		// exactly one record exists: edit it below
+	default:
+		return fmt.Errorf("multiple %s records found for subdomain %s", recordType, subdomain)
 	}
 
 	req := porkbun.EditDNSRecordByNameTypeRequest{
