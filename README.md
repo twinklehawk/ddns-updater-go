@@ -54,7 +54,7 @@ namecheap:
 | `ddns.domain`            | string        | The registered domain to update, for example `example.com`. |
 | `ddns.provider`          | string        | The DNS provider for the domain: `porkbun` or `namecheap`. |
 | `ddns.subdomains`        | list of strings | The subdomains to update, for example `home` for `home.example.com`. |
-| `ddns.set-ipv4`          | bool          | Update A records with the current IPv4 address. Default `false`. |
+| `ddns.set-ipv4`          | bool          | Update A records with the current IPv4 address. Default `true`. |
 | `ddns.set-ipv6`          | bool          | Update AAAA records with the current IPv6 address. Default `false`. Not supported by Namecheap. |
 | `porkbun.api-key`        | string        | Porkbun API key. Required when `provider` is `porkbun`. |
 | `porkbun.secret-api-key` | string        | Porkbun secret API key. Required when `provider` is `porkbun`. |

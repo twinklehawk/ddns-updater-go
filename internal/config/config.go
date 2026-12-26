@@ -17,9 +17,9 @@ type DDNSConfig struct {
 	Provider string
 	// Subdomains is the list of subdomains that should have DDNS records updated with the current IP address.
 	Subdomains []string
-	// SetIPv4 controls if DDNS records for IPv4 addresses are set.
+	// SetIPv4 controls if DDNS records for IPv4 addresses are set. Defaults to true if not specified.
 	SetIPv4 bool `yaml:"set-ipv4"`
-	// SetIPv6 controls if DDNS records for IPv6 addresses are set.
+	// SetIPv6 controls if DDNS records for IPv6 addresses are set. Defaults to false if not specified.
 	SetIPv6 bool `yaml:"set-ipv6"`
 }
 

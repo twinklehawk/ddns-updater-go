@@ -48,12 +48,23 @@ func loadConfigFromFile(configFile string) (*Config, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to read config file %s: %w", configFile, err)
 	}
-	c := Config{}
+	// start from the defaults so that values not specified in the file keep their default
+	c := defaultConfig()
 	err = yaml.Unmarshal(data, &c)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read config file %s: %w", configFile, err)
 	}
 	return &c, nil
+}
+
+// defaultConfig returns a [Config] populated with the default values for fields
+// that are not specified in the config file.
+func defaultConfig() Config {
+	return Config{
+		DDNS: DDNSConfig{
+			SetIPv4: true,
+		},
+	}
 }
 
 func overrideConfigFromEnv(config *Config, envEntries []EnvConfigEntry) {

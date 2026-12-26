@@ -95,6 +95,52 @@ namecheap:
 	}
 }
 
+func TestLoadConfigIPVersionDefaults(t *testing.T) {
+	tests := []struct {
+		name            string
+		ipSettings      string
+		expectedSetIPv4 bool
+		expectedSetIPv6 bool
+	}{
+		{name: "not specified", ipSettings: "", expectedSetIPv4: true, expectedSetIPv6: false},
+		{name: "ipv4 disabled", ipSettings: "  set-ipv4: false\n", expectedSetIPv4: false, expectedSetIPv6: false},
+		{name: "ipv4 enabled", ipSettings: "  set-ipv4: true\n", expectedSetIPv4: true, expectedSetIPv6: false},
+		{name: "ipv6 enabled", ipSettings: "  set-ipv6: true\n", expectedSetIPv4: true, expectedSetIPv6: true},
+		{
+			name:            "ipv4 disabled and ipv6 enabled",
+			ipSettings:      "  set-ipv4: false\n  set-ipv6: true\n",
+			expectedSetIPv4: false,
+			expectedSetIPv6: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			configData := "ddns:\n  domain: example.com\n  provider: porkbun\n" + tc.ipSettings
+			file, err := createConfigFile(configData)
+			if err != nil {
+				t.Fatalf("failed to create temp config file: %v", err)
+			}
+			defer func() {
+				if err = os.Remove(file); err != nil {
+					t.Logf("failed to remove temp file %s: %v", file, err)
+				}
+			}()
+
+			config, err := LoadConfig(file, nil)
+			if err != nil {
+				t.Fatalf("unexpected error when reading config file: %v", err)
+			}
+
+			if config.DDNS.SetIPv4 != tc.expectedSetIPv4 {
+				t.Errorf("expected SetIPv4 %t, found %t", tc.expectedSetIPv4, config.DDNS.SetIPv4)
+			}
+			if config.DDNS.SetIPv6 != tc.expectedSetIPv6 {
+				t.Errorf("expected SetIPv6 %t, found %t", tc.expectedSetIPv6, config.DDNS.SetIPv6)
+			}
+		})
+	}
+}
+
 func createConfigFile(data string) (string, error) {
 	file, err := os.CreateTemp("", "loader-test")
 	if err != nil {
