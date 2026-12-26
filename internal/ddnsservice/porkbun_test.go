@@ -2,6 +2,7 @@ package ddnsservice
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/greatliontech/porkbun-go"
@@ -108,32 +109,166 @@ func TestGetHostIPv4_FailsWhenMultipleRecords(t *testing.T) {
 	}
 }
 
-func TestUpdateHostIPv4_Success(t *testing.T) {
-	ctrl := gomock.NewController(t)
+type updateHostFunc func(service *porkbunDDNSService, ctx context.Context, subdomain, domain, ip string) error
 
-	mockClient := mocks.NewMockPorkbunClient(ctrl)
-	expectedRequest := porkbun.EditDNSRecordByNameTypeRequest{
-		Content: "192.168.1.1",
-		TTL:     600,
-		Prio:    0,
+var updateHostCases = []struct {
+	name       string
+	recordType porkbun.RecordType
+	ip         string
+	update     updateHostFunc
+}{
+	{
+		name:       "IPv4",
+		recordType: porkbun.RecordTypeA,
+		ip:         "192.168.1.1",
+		update:     (*porkbunDDNSService).UpdateHostIPv4,
+	},
+	{
+		name:       "IPv6",
+		recordType: porkbun.RecordTypeAAAA,
+		ip:         "2001:db8::1",
+		update:     (*porkbunDDNSService).UpdateHostIPv6,
+	},
+}
+
+func existingRecordsResponse(recordType porkbun.RecordType) *porkbun.RetrieveDNSRecordsResponse {
+	return &porkbun.RetrieveDNSRecordsResponse{
+		Status: "success",
+		Records: []porkbun.DNSRecord{{
+			ID:      "1",
+			Name:    "test.test.com",
+			Type:    string(recordType),
+			Content: "old",
+			TTL:     "600",
+		}},
 	}
-	mockClient.EXPECT().EditDNSRecordByNameType(
-		gomock.Any(),
-		"test.com",
-		porkbun.RecordTypeA,
-		"test",
-		&expectedRequest,
-	).Return(&porkbun.EditDNSRecordByNameTypeResponse{}, nil)
-	service := porkbunDDNSService{client: mockClient}
+}
 
-	err := service.UpdateHostIPv4(
-		context.Background(),
-		"test",
-		"test.com",
-		"192.168.1.1",
-	)
+func emptyRecordsResponse() *porkbun.RetrieveDNSRecordsResponse {
+	return &porkbun.RetrieveDNSRecordsResponse{Status: "success", Records: []porkbun.DNSRecord{}}
+}
 
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+func TestUpdateHost_EditsExistingRecord(t *testing.T) {
+	for _, tc := range updateHostCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockClient := mocks.NewMockPorkbunClient(ctrl)
+			expectedRequest := porkbun.EditDNSRecordByNameTypeRequest{
+				Content: tc.ip,
+				TTL:     600,
+				Prio:    0,
+			}
+			gomock.InOrder(
+				mockClient.EXPECT().RetrieveDNSRecordsByNameType(
+					gomock.Any(), "test.com", tc.recordType, "test",
+				).Return(existingRecordsResponse(tc.recordType), nil),
+				mockClient.EXPECT().EditDNSRecordByNameType(
+					gomock.Any(), "test.com", tc.recordType, "test", &expectedRequest,
+				).Return(&porkbun.EditDNSRecordByNameTypeResponse{}, nil),
+			)
+			service := porkbunDDNSService{client: mockClient}
+
+			err := tc.update(&service, context.Background(), "test", "test.com", tc.ip)
+
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		})
+	}
+}
+
+func TestUpdateHost_CreatesRecordWhenMissing(t *testing.T) {
+	for _, tc := range updateHostCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockClient := mocks.NewMockPorkbunClient(ctrl)
+			expectedRequest := porkbun.CreateDNSRecordRequest{
+				Name:    "test",
+				Type:    tc.recordType,
+				Content: tc.ip,
+				TTL:     600,
+			}
+			gomock.InOrder(
+				mockClient.EXPECT().RetrieveDNSRecordsByNameType(
+					gomock.Any(), "test.com", tc.recordType, "test",
+				).Return(emptyRecordsResponse(), nil),
+				mockClient.EXPECT().CreateDNSRecord(
+					gomock.Any(), "test.com", &expectedRequest,
+				).Return(&porkbun.CreateDNSRecordResponse{Status: "SUCCESS", ID: "1"}, nil),
+			)
+			mockClient.EXPECT().EditDNSRecordByNameType(
+				gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
+			).Times(0)
+			service := porkbunDDNSService{client: mockClient}
+
+			err := tc.update(&service, context.Background(), "test", "test.com", tc.ip)
+
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		})
+	}
+}
+
+func TestUpdateHost_FailsWhenRetrieveFails(t *testing.T) {
+	for _, tc := range updateHostCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockClient := mocks.NewMockPorkbunClient(ctrl)
+			mockClient.EXPECT().RetrieveDNSRecordsByNameType(
+				gomock.Any(), "test.com", tc.recordType, "test",
+			).Return(nil, errors.New("retrieve failed"))
+			service := porkbunDDNSService{client: mockClient}
+
+			err := tc.update(&service, context.Background(), "test", "test.com", tc.ip)
+
+			if err == nil {
+				t.Errorf("expected error but none found")
+			}
+		})
+	}
+}
+
+func TestUpdateHost_FailsWhenCreateFails(t *testing.T) {
+	for _, tc := range updateHostCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockClient := mocks.NewMockPorkbunClient(ctrl)
+			mockClient.EXPECT().RetrieveDNSRecordsByNameType(
+				gomock.Any(), "test.com", tc.recordType, "test",
+			).Return(emptyRecordsResponse(), nil)
+			mockClient.EXPECT().CreateDNSRecord(
+				gomock.Any(), "test.com", gomock.Any(),
+			).Return(nil, errors.New("create failed"))
+			service := porkbunDDNSService{client: mockClient}
+
+			err := tc.update(&service, context.Background(), "test", "test.com", tc.ip)
+
+			if err == nil {
+				t.Errorf("expected error but none found")
+			}
+		})
+	}
+}
+
+func TestUpdateHost_FailsWhenEditFails(t *testing.T) {
+	for _, tc := range updateHostCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockClient := mocks.NewMockPorkbunClient(ctrl)
+			mockClient.EXPECT().RetrieveDNSRecordsByNameType(
+				gomock.Any(), "test.com", tc.recordType, "test",
+			).Return(existingRecordsResponse(tc.recordType), nil)
+			mockClient.EXPECT().EditDNSRecordByNameType(
+				gomock.Any(), "test.com", tc.recordType, "test", gomock.Any(),
+			).Return(nil, errors.New("edit failed"))
+			service := porkbunDDNSService{client: mockClient}
+
+			err := tc.update(&service, context.Background(), "test", "test.com", tc.ip)
+
+			if err == nil {
+				t.Errorf("expected error but none found")
+			}
+		})
 	}
 }
